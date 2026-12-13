@@ -1,0 +1,15 @@
+<Solution>
+  <Configurations>
+    <Platform Name="Any CPU" />
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Folder Name="/src/">
+    <Project Path="src/HydrogenApp.Logic/HydrogenApp.Logic.csproj" />
+    <Project Path="src/HydrogenApp.UI/HydrogenApp.UI.csproj">
+      <BuildDependency Project="src/HydrogenCore/HydrogenCore.vcxproj" />
+    </Project>
+    <Project Path="src/HydrogenCore.Tests/HydrogenCore.Tests.vcxproj" Id="7187bc65-31dd-4c72-9feb-026caef3241e" />
+    <Project Path="src/HydrogenCore/HydrogenCore.vcxproj" Id="a908f4e5-2977-4372-9564-edcfd2d9dcaa" />
+  </Folder>
+</Solution>
