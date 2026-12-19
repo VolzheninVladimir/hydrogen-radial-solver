@@ -142,6 +142,7 @@
     <ClCompile Include="main.cpp" />
     <ClCompile Include="TestOdeCore.cpp" />
     <ClCompile Include="TestHydrogenApi.cpp" />
+    <ClCompile Include="TestShootingSolver.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\HydrogenCore\HydrogenCore.vcxproj">

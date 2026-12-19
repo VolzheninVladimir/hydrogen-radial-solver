@@ -26,5 +26,8 @@
     <ClInclude Include="OdeCore.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="ShootingSolver.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>
