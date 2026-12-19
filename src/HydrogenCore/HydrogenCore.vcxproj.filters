@@ -23,5 +23,8 @@
     <ClInclude Include="HydrogenApi.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="OdeCore.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>

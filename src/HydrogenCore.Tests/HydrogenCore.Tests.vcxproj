@@ -140,6 +140,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp" />
+    <ClCompile Include="TestOdeCore.cpp" />
     <ClCompile Include="TestHydrogenApi.cpp" />
   </ItemGroup>
   <ItemGroup>
