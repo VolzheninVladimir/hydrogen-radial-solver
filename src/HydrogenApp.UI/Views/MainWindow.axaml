@@ -1,22 +1,182 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:HydrogenApp.UI.ViewModels"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+        xmlns:logic="using:HydrogenApp.Logic"
+        xmlns:plots="using:ScottPlot.Avalonia"
         x:Class="HydrogenApp.UI.Views.MainWindow"
         x:DataType="vm:MainViewModel"
-        Icon="/Assets/avalonia-logo.ico"
-        Title="HydrogenApp.UI">
+        Title="Радиальный решатель водорода"
+        Width="1200" Height="820" MinWidth="860" MinHeight="620"
+        RequestedThemeVariant="Light" Background="#F2F5F4">
+    <Window.Styles>
+        <Style Selector="Border.card">
+            <Setter Property="Background" Value="White" />
+            <Setter Property="BorderBrush" Value="#D7E2DF" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="Padding" Value="16" />
+        </Style>
+        <Style Selector="TextBlock.subtle">
+            <Setter Property="Foreground" Value="#425954" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style Selector="TextBlock.field">
+            <Setter Property="Foreground" Value="#34514B" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="FontSize" Value="13" />
+        </Style>
+        <Style Selector="Button.run">
+            <Setter Property="Padding" Value="16,9" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="Grid.metrics > TextBlock">
+            <Setter Property="Margin" Value="8,7" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Grid.heading > TextBlock">
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+    </Window.Styles>
 
-    <Design.DataContext>
-        <!-- This only sets the DataContext for the previewer in an IDE,
-             to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->
-        <vm:MainViewModel />
-    </Design.DataContext>
+    <Grid Margin="24" RowDefinitions="Auto,Auto,Auto,*,Auto" RowSpacing="14">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+            <StackPanel Spacing="6">
+                <TextBlock Text="Радиальный решатель водорода" FontSize="30" FontWeight="SemiBold" Foreground="#162C27" />
+                <TextBlock Classes="subtle" Text="{Binding CoreStatus}" />
+            </StackPanel>
+            <Button Grid.Column="1" VerticalAlignment="Center" Content="Экспорт PNG…" Click="OnShowExportClicked" />
+        </Grid>
 
-    <TextBox Text="{Binding Greeting}"
-             HorizontalAlignment="Center"
-             VerticalAlignment="Center" />
+        <Border Grid.Row="1" Classes="card">
+            <Grid ColumnDefinitions="*,*,*,*,Auto" ColumnSpacing="12">
+                <StackPanel Spacing="4">
+                    <TextBlock Classes="field" Text="Шаг h (a₀)" />
+                    <TextBox Text="{Binding Step}" AutomationProperties.Name="Шаг h" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Spacing="4">
+                    <TextBlock Classes="field" Text="Начало rₘᵢₙ (a₀)" />
+                    <TextBox Text="{Binding MinimumRadius}" AutomationProperties.Name="Начало r min" />
+                </StackPanel>
+                <StackPanel Grid.Column="2" Spacing="4">
+                    <TextBlock Classes="field" Text="Граница Rₘₐₓ (a₀)" />
+                    <TextBox Text="{Binding MaximumRadius}" AutomationProperties.Name="Граница R max" />
+                </StackPanel>
+                <StackPanel Grid.Column="3" Spacing="4">
+                    <TextBlock Classes="field" Text="Точность по E (Eₕ)" />
+                    <TextBox Text="{Binding Tolerance}" AutomationProperties.Name="Точность по E" />
+                </StackPanel>
+                <Button Grid.Column="4" Classes="run" VerticalAlignment="Bottom"
+                        Content="Рассчитать 6 состояний" Command="{Binding SolveCommand}" />
+            </Grid>
+        </Border>
 
+        <Border Grid.Row="2" Classes="card" x:Name="ExportPanel" IsVisible="False">
+            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
+                <TextBox x:Name="ExportFolderInput" PlaceholderText="Папка для PNG"
+                         AutomationProperties.Name="Папка для PNG" />
+                <Button Grid.Column="1" VerticalAlignment="Center" Content="Обзор…" Click="OnBrowseExportFolderClicked" />
+                <Button Grid.Column="2" VerticalAlignment="Center" Content="Сохранить PNG" Click="OnExportClicked" />
+            </Grid>
+        </Border>
+
+        <TabControl Grid.Row="3" Padding="0,10,0,0">
+            <TabItem Header="Потенциалы">
+                <Border Classes="card">
+                    <plots:AvaPlot x:Name="PotentialPlot" />
+                </Border>
+            </TabItem>
+            <TabItem Header="Плотности">
+                <Border Classes="card">
+                    <Grid RowDefinitions="Auto,*" RowSpacing="10">
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <TextBlock Classes="field" VerticalAlignment="Center" Text="Состояние" />
+                            <ComboBox MinWidth="100" ItemsSource="{Binding States}" SelectedItem="{Binding SelectedState}"
+                                      AutomationProperties.Name="Состояние">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate x:DataType="logic:HydrogenState">
+                                        <TextBlock Text="{Binding Name}" />
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </StackPanel>
+                        <plots:AvaPlot Grid.Row="1" x:Name="DensityPlot" />
+                    </Grid>
+                </Border>
+            </TabItem>
+            <TabItem Header="Сходимость">
+                <Border Classes="card">
+                    <Grid RowDefinitions="Auto,*,Auto" RowSpacing="10">
+                        <Button Classes="run" Content="Запустить серии для 3s и 3d"
+                                Command="{Binding RunConvergenceCommand}" />
+                        <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="8">
+                            <plots:AvaPlot x:Name="StepPlot" />
+                            <plots:AvaPlot Grid.Column="1" x:Name="BoundaryPlot" />
+                        </Grid>
+                        <ScrollViewer Grid.Row="2" MaxHeight="115" HorizontalScrollBarVisibility="Disabled">
+                            <TextBlock Classes="subtle" Text="{Binding ConvergenceStatus}" />
+                        </ScrollViewer>
+                    </Grid>
+                </Border>
+            </TabItem>
+            <TabItem Header="Таблица">
+                <Border Classes="card">
+                    <Grid RowDefinitions="Auto,*,Auto" RowSpacing="10">
+                        <TextBlock Classes="subtle" Text="Энергии E, абсолютные и относительная погрешности, отклонение плотности и число узлов." />
+                        <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Auto">
+                            <StackPanel>
+                                <Grid Classes="metrics heading" ColumnDefinitions="65,106,108,106,108,91,91,86,98,93"
+                                      Background="#EAF2EF">
+                                    <TextBlock Text="Уровень" />
+                                    <TextBlock Grid.Column="1" Text="Eэт (Eₕ)" />
+                                    <TextBlock Grid.Column="2" Text="Eчисл (Eₕ)" />
+                                    <TextBlock Grid.Column="3" Text="Eэт (эВ)" />
+                                    <TextBlock Grid.Column="4" Text="Eчисл (эВ)" />
+                                    <TextBlock Grid.Column="5" Text="|ΔE| (Eₕ)" />
+                                    <TextBlock Grid.Column="6" Text="|ΔE| (эВ)" />
+                                    <TextBlock Grid.Column="7" Text="δE (%)" />
+                                    <TextBlock Grid.Column="8" Text="max |ΔP|" />
+                                    <TextBlock Grid.Column="9" Text="Узлы*" />
+                                </Grid>
+                                <ItemsControl ItemsSource="{Binding Rows}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:MainViewModel+StateRow">
+                                            <Border BorderBrush="#E1E9E7" BorderThickness="0,0,0,1">
+                                                <StackPanel>
+                                                    <Grid Classes="metrics" ColumnDefinitions="65,106,108,106,108,91,91,86,98,93">
+                                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                                                        <TextBlock Grid.Column="1" Text="{Binding ExactHartree}" />
+                                                        <TextBlock Grid.Column="2" Text="{Binding NumericHartree}" />
+                                                        <TextBlock Grid.Column="3" Text="{Binding ExactEv}" />
+                                                        <TextBlock Grid.Column="4" Text="{Binding NumericEv}" />
+                                                        <TextBlock Grid.Column="5" Text="{Binding AbsoluteHartree}" />
+                                                        <TextBlock Grid.Column="6" Text="{Binding AbsoluteEv}" />
+                                                        <TextBlock Grid.Column="7" Text="{Binding Relative}" />
+                                                        <TextBlock Grid.Column="8" Text="{Binding DensityError}" />
+                                                        <TextBlock Grid.Column="9" Text="{Binding NodeCount}" />
+                                                    </Grid>
+                                                    <TextBlock Text="{Binding Error}" IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                                               Margin="8,0,8,7" Foreground="#9C442F" />
+                                                </StackPanel>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </ScrollViewer>
+                        <StackPanel Grid.Row="2" Spacing="4">
+                            <TextBlock Classes="subtle" Text="* Число найденных узлов / число узлов в эталоне" />
+                            <TextBlock Classes="subtle" Text="{Binding Splitting}" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </TabItem>
+        </TabControl>
+
+        <StackPanel Grid.Row="4" Spacing="4">
+            <ProgressBar Height="3" IsIndeterminate="True" IsVisible="{Binding IsBusy}" />
+            <TextBlock Classes="subtle" Text="{Binding ResultStatus}" />
+            <TextBlock Classes="subtle" Text="{Binding ExportStatus}"
+                       IsVisible="{Binding ExportStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+        </StackPanel>
+    </Grid>
 </Window>
