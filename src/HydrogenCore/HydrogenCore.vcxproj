@@ -157,6 +157,7 @@
     <ClInclude Include="HydrogenApi.h" />
     <ClInclude Include="OdeCore.h" />
     <ClInclude Include="ShootingSolver.h" />
+    <ClInclude Include="Wavefunction.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
