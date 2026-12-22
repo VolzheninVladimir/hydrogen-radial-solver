@@ -139,12 +139,19 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="HydrogenCore.Tests.cpp" />
+    <ClCompile Include="main.cpp" />
+    <ClCompile Include="TestOdeCore.cpp" />
+    <ClCompile Include="TestHydrogenApi.cpp" />
+    <ClCompile Include="TestShootingSolver.cpp" />
+    <ClCompile Include="TestWavefunction.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\HydrogenCore\HydrogenCore.vcxproj">
       <Project>{a908f4e5-2977-4372-9564-edcfd2d9dcaa}</Project>
     </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="TestFramework.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
