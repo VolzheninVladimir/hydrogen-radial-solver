@@ -23,6 +23,36 @@ public partial class MainWindow : Window
 
     private MainViewModel? viewModel;
 
+    private async void OnAboutClicked(object? sender, RoutedEventArgs args)
+    {
+        var version = typeof(MainWindow).Assembly.GetName().Version?.ToString(3);
+        var dialog = new Window
+        {
+            Title = "О программе",
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            CanResize = false,
+            Width = 430,
+            SizeToContent = SizeToContent.Height,
+            Content = new StackPanel
+            {
+                Margin = new Avalonia.Thickness(24),
+                Spacing = 12,
+                Children =
+                {
+                    new TextBlock { Text = $"Hydrogen Radial Solver · {version}", FontSize = 21 },
+                    new TextBlock
+                    {
+                        TextWrapping = Avalonia.Media.TextWrapping.Wrap,
+                        Text = "Программа решает радиальное уравнение Шрёдингера для шести состояний атома водорода. " +
+                               "Метод Рунге — Кутты четвёртого порядка и встречная пристрелка с дихотомией " +
+                               "дают численные энергии и плотности для сравнения с точным решением."
+                    }
+                }
+            }
+        };
+        await dialog.ShowDialog(this);
+    }
+
     private void OnDataContextChanged(object? sender, EventArgs args)
     {
         DetachViewModel();

@@ -38,15 +38,13 @@ public partial class MainViewModel : ViewModelBase
         {
             int response = HydrogenCoreClient.Ping();
             SolverAvailable = response == 42 && HydrogenCoreClient.HasSolverExports();
-            CoreStatus = response != 42
-                ? $"core_ping вернул {response}. Ожидалось 42."
-                : SolverAvailable
-                    ? "Ядро подключено · встречная пристрелка и дихотомия"
-                    : "Аналитический режим · core_ping = 42 · численный API отсутствует в DLL";
+            CoreStatus = SolverAvailable
+                ? "Ядро подключено · встречная пристрелка и дихотомия"
+                : "Аналитический режим · версия вычислительного ядра несовместима с приложением.";
         }
         catch (Exception exception) when (IsInteropError(exception))
         {
-            CoreStatus = "Аналитический режим · для расчёта соберите решение в конфигурации x64.";
+            CoreStatus = "Аналитический режим · для численных расчётов восстановите полный комплект файлов приложения.";
         }
     }
 

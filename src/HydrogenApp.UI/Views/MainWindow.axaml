@@ -5,7 +5,7 @@
         xmlns:plots="using:ScottPlot.Avalonia"
         x:Class="HydrogenApp.UI.Views.MainWindow"
         x:DataType="vm:MainViewModel"
-        Title="Радиальный решатель водорода"
+        Title="Hydrogen Radial Solver"
         Width="1200" Height="820" MinWidth="860" MinHeight="620"
         RequestedThemeVariant="Light" Background="#F2F5F4">
     <Window.Styles>
@@ -39,12 +39,13 @@
     </Window.Styles>
 
     <Grid Margin="24" RowDefinitions="Auto,Auto,Auto,*,Auto" RowSpacing="14">
-        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
             <StackPanel Spacing="6">
                 <TextBlock Text="Радиальный решатель водорода" FontSize="30" FontWeight="SemiBold" Foreground="#162C27" />
                 <TextBlock Classes="subtle" Text="{Binding CoreStatus}" />
             </StackPanel>
-            <Button Grid.Column="1" VerticalAlignment="Center" Content="Экспорт PNG…" Click="OnShowExportClicked"
+            <Button Grid.Column="1" VerticalAlignment="Center" Content="О программе" Click="OnAboutClicked" />
+            <Button Grid.Column="2" VerticalAlignment="Center" Content="Экспорт PNG…" Click="OnShowExportClicked"
                     IsEnabled="{Binding !IsBusy}" />
         </Grid>
 

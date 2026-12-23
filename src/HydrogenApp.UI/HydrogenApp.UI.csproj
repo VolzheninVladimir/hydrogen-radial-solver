@@ -2,6 +2,11 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0</TargetFramework>
+    <Product>Hydrogen Radial Solver</Product>
+    <AssemblyTitle>Hydrogen Radial Solver</AssemblyTitle>
+    <AssemblyName>HydrogenSolver</AssemblyName>
+    <RootNamespace>HydrogenApp.UI</RootNamespace>
+    <Version>1.0.0</Version>
     <Nullable>enable</Nullable>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <HydrogenCorePath Condition="'$(HydrogenCorePath)' == ''">$(MSBuildProjectDirectory)\..\..\x64\$(Configuration)\HydrogenCore.dll</HydrogenCorePath>
